@@ -3732,7 +3732,7 @@ inst(new T.PlaneGeometry(9,9).rotateX(-Math.PI/2),groundM=new T.MeshBasicMateria
  const cm=M(0xe8e8e8),ia=new T.InstancedMesh(new T.PlaneGeometry(2.6,.8).rotateX(-Math.PI/2),cm,A.length),ib=new T.InstancedMesh(new T.PlaneGeometry(.8,2.6).rotateX(-Math.PI/2),cm,B.length);
  A.forEach((p,k)=>{dm.position.set(p[0],.046,p[1]);dm.updateMatrix();ia.setMatrixAt(k,dm.matrix)});B.forEach((p,k)=>{dm.position.set(p[0],.046,p[1]);dm.updateMatrix();ib.setMatrixAt(k,dm.matrix)});ia.frustumCulled=ib.frustumCulled=false;S.add(ia,ib)}
 // ---------- cars ----------
-const SP=[{n:'City Hatch',c:0x3b82f6,p:0,a:9,m:26,rh:1.42,hs:1.05,sp:0},{n:'Street Coupe',c:0xd9302c,p:1200,a:15,m:40,rh:1.34,hs:.92,sp:0},{n:'Hyper GT',c:0xf2c314,p:3000,a:22,m:58,rh:1.3,hs:.8,sp:1},{n:'Mini Cab',c:0xf5c518,p:400,a:10,m:28,rh:1.5,hs:1.1,sp:0},{n:'Sedan',c:0xb8bcc6,p:800,a:12,m:34,rh:1.4,hs:1,sp:0},{n:'Hot Hatch',c:0xf97316,p:1800,a:17,m:44,rh:1.36,hs:.95,sp:1},{n:'Drift King',c:0x0fb5ae,p:2200,a:18,m:46,rh:1.3,hs:.88,sp:1},{n:'Muscle',c:0x1a1a22,p:2600,a:20,m:50,rh:1.34,hs:.9,sp:0},{n:'Rally Blue',c:0x1557e0,p:3400,a:21,m:53,rh:1.36,hs:.92,sp:1},{n:'Lime Racer',c:0x84cc16,p:4500,a:23,m:60,rh:1.28,hs:.82,sp:1},{n:'Supercar',c:0xd9161c,p:6500,a:27,m:68,rh:1.22,hs:.7,sp:1},{n:'Midnight GTR',c:0x2a2f6a,p:0,a:24,m:62,rh:1.28,hs:.78,sp:1},{n:'Raging Toro',c:0xffc300,p:9000,a:30,m:74,rh:1.2,hs:.62,sp:1,st:1},{n:'Kronos One',c:0x232830,p:14000,a:34,m:80,rh:1.2,hs:.64,sp:1,st:2},{n:'Pickup',c:0x6b7f35,p:1500,a:15,m:42,rh:1.55,hs:1.2,sp:0},{n:'Pagan Zephyra',c:0xb0762a,p:18000,a:37,m:86,rh:1.22,hs:.66,sp:1,st:3},{n:'Aventador',c:0x0b1d4a,p:10000,a:32,m:78,rh:1.07,hs:.62,sp:1,px:25,pz:37,mods:[0,0,0,1,0,1,2,0,0,0,0,0]}],GN=['R','N','1','2','3','4','5','6'],GF=[.22,0,.2,.35,.52,.68,.84,1],TQ=[.7,0,1.6,1.35,1.1,.9,.75,.6],cars=[];
+const SP=[{n:'City Hatch',c:0x3b82f6,p:0,a:9,m:26,rh:1.42,hs:1.05,sp:0},{n:'Street Coupe',c:0xd9302c,p:1200,a:15,m:40,rh:1.34,hs:.92,sp:0},{n:'Hyper GT',c:0xf2c314,p:3000,a:22,m:58,rh:1.3,hs:.8,sp:1},{n:'Mini Cab',c:0xf5c518,p:400,a:10,m:28,rh:1.5,hs:1.1,sp:0},{n:'Sedan',c:0xb8bcc6,p:800,a:12,m:34,rh:1.4,hs:1,sp:0},{n:'Hot Hatch',c:0xf97316,p:1800,a:17,m:44,rh:1.36,hs:.95,sp:1},{n:'Drift King',c:0x0fb5ae,p:2200,a:18,m:46,rh:1.3,hs:.88,sp:1},{n:'Muscle',c:0x1a1a22,p:2600,a:20,m:50,rh:1.34,hs:.9,sp:0},{n:'Rally Blue',c:0x1557e0,p:3400,a:21,m:53,rh:1.36,hs:.92,sp:1},{n:'Lime Racer',c:0x84cc16,p:4500,a:23,m:60,rh:1.28,hs:.82,sp:1},{n:'Supercar',c:0xd9161c,p:6500,a:27,m:68,rh:1.22,hs:.7,sp:1},{n:'Midnight GTR',c:0x2a2f6a,p:0,a:24,m:62,rh:1.28,hs:.78,sp:1},{n:'Raging Toro',c:0xffc300,p:9000,a:30,m:74,rh:1.2,hs:.62,sp:1,st:1},{n:'Kronos One',c:0x232830,p:14000,a:34,m:80,rh:1.2,hs:.64,sp:1,st:2},{n:'Pickup',c:0x6b7f35,p:1500,a:15,m:42,rh:1.55,hs:1.2,sp:0},{n:'Pagan Zephyra',c:0xb0762a,p:18000,a:37,m:86,rh:1.22,hs:.66,sp:1,st:3},{n:'Aventador',c:0x0b1d4a,p:1000000,a:32,m:78,rh:1.07,hs:.62,sp:1,px:25,pz:37,mods:[0,0,0,1,0,1,2,0,0,0,0,0]}],GN=['R','N','1','2','3','4','5','6'],GF=[.22,0,.2,.35,.52,.68,.84,1],TQ=[.7,0,1.6,1.35,1.1,.9,.75,.6],cars=[];
 const shT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
 function prof(pts,w,mat,hs){const sh=new T.Shape();pts.forEach((p,i)=>{const y=.32+(p[1]-.32)*hs;i?sh.lineTo(p[0],y):sh.moveTo(p[0],y)});const g=new T.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false});g.translate(0,0,-w/2);g.rotateY(-Math.PI/2);return new T.Mesh(g,mat)}
 function cr(a,t){const n=a.length-1,i=Math.min(n-1,t|0),f=t-i,p0=a[Math.max(0,i-1)],p1=a[i],p2=a[i+1],p3=a[Math.min(n,i+2)];return .5*(2*p1+(-p0+p2)*f+(2*p0-5*p1+4*p2-p3)*f*f+(-p0+3*p1-3*p2+p3)*f*f*f)}
@@ -3885,7 +3885,7 @@ const headLocal=()=>new T.Vector3().setFromMatrixPosition(hm());
 const head=()=>{rig.updateMatrixWorld(true);return rig.localToWorld(headLocal())};
 function turn(a){const hw=head(),hl=headLocal();rig.rotation.y+=a;rig.updateMatrixWorld(true);rig.position.add(hw.sub(rig.localToWorld(hl)))}
 function seat(c){const hl=headLocal(),s=c.localToWorld((c.userData.s.n=='Aventador'?V(-.414,.92,.06):V(-.4,Math.min(1.15,c.userData.s.rh-.09),.3))),r=c.rotation.y,o=V(hl.x,0,hl.z).applyAxisAngle(Y,r);rig.rotation.y=r;rig.position.set(s.x-o.x,s.y-hl.y,s.z-o.z);c.userData.off=rig.position.clone().sub(c.position).applyAxisAngle(Y,-r)}
-function enter(c){if(MP.seat&&MP.seat(c))return;if(c.userData.rem&&performance.now()-c.userData.remT<1500){toast('Another player is driving this car');return}c.userData.dt=0;cur=c;c.add(MIR);fitMirrors(c);c.userData.int.visible=true;seat(c);toast('Grab the key on your hip, put it in the glowing slot');if(!c.userData.own){toast('Hotwire it: grip both wires under the wheel, touch them');crime(1,1,c.position.x,c.position.z)}}
+function enter(c){if(MP.seat&&MP.seat(c))return;if(c.userData.rem&&performance.now()-c.userData.remT<1500){toast('Another player is driving this car');return}MP.rl&&MP.rl(c);c.userData.dt=0;cur=c;c.add(MIR);fitMirrors(c);c.userData.int.visible=true;seat(c);toast('Grab the key on your hip, put it in the glowing slot');if(!c.userData.own){toast('Hotwire it: grip both wires under the wheel, touch them');crime(1,1,c.position.x,c.position.z)}}
 function leave(){const c=cur,u=c.userData;if(Math.abs(u.v)>2){toast('Slow down to get out');return}u.dt=1;u.dcl=6;u.on=0;u.glv.rotation.x=0;u.pst.visible=false;G.open=0;G.go=0;if(G.has)G.out=1;
  const hl=headLocal();rig.updateMatrixWorld(true);const p=c.localToWorld(V(-2.3,0,.3)),o=V(hl.x,0,hl.z).applyAxisAngle(Y,c.rotation.y);
  rig.rotation.y=c.rotation.y;rig.position.set(p.x-o.x,0,p.z-o.z);u.v=0;u.gi=1;u.hb=0;c.remove(MIR);cur=null}
@@ -3906,7 +3906,7 @@ function drive(dt,i){const c=cur,u=c.userData,s=u.s;
  u.clu=i.clu;if(i.y&&!u.py)hbrake(i);u.py=i.y;
  const L=u.lev.position,gate=q=>q==1?[0,0]:[((q?q>>1:0)-1.5)*.055,q&&q%2?.05:-.05];
  if(i.grip&&i.rc){const hp=c.worldToLocal(i.rc.getWorldPosition(V(0,0,0))),[gx,gz]=gate(u.gi);
-  if(!u.pg){const av=s.n==='Aventador',near=av?(Math.hypot(hp.x-L.x-gx,hp.z-L.z-gz)<.65&&Math.abs(hp.y-.85)<.65):hp.distanceTo(V(L.x+gx,.85,L.z+gz))<.18;if(near){u.held=1;u.go=[hp.x-L.x-gx,hp.z-L.z-gz]}else if(hp.distanceTo(V(-.12,.68,.2))<.2)hbrake(i)}
+  if(!u.pg){const I=u.int.position,near=hp.distanceTo(V(L.x+gx+I.x,.85+I.y,L.z+gz+I.z))<(s.n==='Aventador'?.15:.18);if(near){u.held=1;u.go=[hp.x-L.x-gx,hp.z-L.z-gz]}else if(hp.distanceTo(V(-.12,.68,.2))<.2)hbrake(i)}
   if(u.held){const tx=hp.x-L.x-u.go[0],tz=hp.z-L.z-u.go[1],col=cl(Math.round(tx/.055+1.5),0,3),row=tz<-.025?-1:tz>.025?1:0;
    shift(!row?1:col==0?(row<0?0:1):2*col+(row>0?1:0),i)}}else u.held=0;u.pg=i.grip;
  const g=u.gi,dir=g>1?1:g?0:-1,top=s.m*u.spd*GF[g];let v=u.v;
@@ -4151,10 +4151,10 @@ function drawMenu(){const u=gar.c?gar.c.userData:{},x=mctx;x.fillStyle='#0a0e17'
  x.font='bold 24px sans-serif';gar.rows.forEach((k,j)=>{const c=CATS[k],y=66+j*38,sel=k==gar.k;if(sel){x.fillStyle='#24344f';x.fillRect(8,y,496,36)}x.fillStyle=sel?'#fff':'#8a96a8';x.textAlign='left';x.fillText(c.n,20,y+29);x.textAlign='right';x.fillText(sel?'< '+c.o[gar.o]+' >':c.o[gv(u,k)],492,y+29)});
  const on=gar.o==gv(u,gar.k),p=cost(u,gar.k,gar.o);x.textAlign='center';x.fillStyle=on?'#6f6':'#fd4';x.fillText(on?'Installed':p?'A: buy for $'+p:'A: install (free)',256,760);x.fillStyle='#8a96a8';x.font='18px sans-serif';x.fillText('Left stick: choose   Right stick: spin car   B: done',256,788);mtx.needsUpdate=true}
 function preview(){if(gar.k<12){const m=[...gar.c.userData.mods];m[gar.k]=gar.o;applyMods(gar.c,m)}else{const q=[...G.m];q[gar.k-12]=gar.o;applyGun(q)}drawMenu()}
-function save(){if(MP.adm)return;try{localStorage.miniCity2=JSON.stringify({money,g:{m:G.m,got:G.got},cars:cars.slice(0,SP.length).map(c=>{const u=c.userData;return{o:u.own,m:u.mods,g:u.got}})})}catch(e){}}
+function save(){if(MP.adm)return;try{localStorage.miniCity2=JSON.stringify({money,g:{m:G.m,got:G.got},cars:cars.slice(0,SP.length).map(c=>{const u=c.userData;return{o:u.own,m:u.lm?u.lm.mods:u.mods,g:u.got}})})}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.miniCity2);money=d.money;if(d.g){G.m=d.g.m;G.got=d.g.got}d.cars.forEach((q,k)=>{const u=cars[k].userData;u.own=q.o;u.mods=q.m;u.got=q.g;u.draw();applyMods(cars[k],q.m)})}catch(e){}}
 function openSmith(h){const f=V(-1,0,0);gar={c:null,rows:[17,12,13,14,15,16],j:0,k:17,o:G.m[5]||0};menu.position.set(h.x+f.x*1.5,h.y-.1,h.z);menu.lookAt(h.x,h.y-.1,h.z);menu.visible=true;preview()}
-function tryGarage(){const h=head();if(h.x<-22&&h.x>-35&&Math.abs(h.z-25)<10){openSmith(h);return}let c=null,dm=6;for(const q of cars){const d=Math.hypot(q.position.x-h.x,q.position.z-h.z);if(q.userData.own&&d<dm){dm=d;c=q}}
+function tryGarage(){const h=head();cars.forEach(q=>{if(q.userData.lm&&!q.userData.rem&&MP.rl)MP.rl(q)});if(h.x<-22&&h.x>-35&&Math.abs(h.z-25)<10){openSmith(h);return}let c=null,dm=6;for(const q of cars){const d=Math.hypot(q.position.x-h.x,q.position.z-h.z);if(q.userData.own&&d<dm){dm=d;c=q}}
  if(!c){toast('Stand by a car you own, then press Y');return}openGarage(c)}
 function openGarage(c){const h=head();const f=V(c.position.x-h.x,0,c.position.z-h.z).normalize(),r=V(-f.z,0,f.x),u=c.userData;gar={c,k:0,j:0,rows:[0,1,2,3,4,5,6,7,8,9,10,11],o:u.mods[0]};u.v=0;
  menu.position.set(h.x+f.x*1.3+r.x*1.05,h.y-.05,h.z+f.z*1.3+r.z*1.05);menu.lookAt(h.x,h.y-.05,h.z);menu.visible=true;gsp.intensity=2.5;gsp.position.set(c.position.x,8,c.position.z+3);gsp.target.position.copy(c.position);PH.on=1;PH.pg='c';PH.cp=0;phm.visible=true;toast('Point the right controller at the phone for 45 more part categories');preview()}
@@ -4238,7 +4238,7 @@ function applyCX(c,ci){const u=c.userData,q=CX[ci],k=(u.cu||{})[ci]||0;u.cg=u.cg
  for(const p of tb){const f=p[7]||'',m=pm||(f.includes('e')?(EM.w||(EM.w=BM(0xffffff))):f.includes('c')?(EM.c||(EM.c=SM(0x1b1d22,{roughness:.5}))):u.am);
   for(const sg of f.includes('m')?[1,-1]:[1]){const o=new T.Mesh(GG(f,p),m);o.position.set(p[3]*sg,B[p[6]]+p[4],p[5]);g.add(o)}}
  (q.int?u.int:c).add(g);u.cg[ci]=g}
-function saveCU(){try{const o={};cars.forEach(c=>{if(c.userData.cu)o[c.userData.s.n]=c.userData.cu});localStorage.mcCU=JSON.stringify(o)}catch(e){}}
+function saveCU(){try{const o={};cars.forEach(c=>{{const q=c.userData.lm?c.userData.lm.cu:c.userData.cu;if(q)o[c.userData.s.n]=q}});localStorage.mcCU=JSON.stringify(o)}catch(e){}}
 function cust(c,ci){if(!c){toast('Stand next to a car first');return}const u=c.userData,cu=u.cu||(u.cu={}),q=CX[ci];cu[ci]=((cu[ci]||0)+1)%q.o.length;applyCX(c,ci);saveCU();toast(q.n+': '+q.o[cu[ci]])}
 // ---- phone (pages: home / radio / customise) ----
 const PH={on:0,pt:0,m:1,s:1,hv:-1,pg:'h',cp:0},phc=document.createElement('canvas');phc.width=256;phc.height=512;const phx=phc.getContext('2d'),pht=new T.CanvasTexture(phc);pht.encoding=T.sRGBEncoding;
@@ -4430,7 +4430,7 @@ function onState(m){if(m.id==MP.id)return;const look=fix(m.k);let a=RP[m.id];if(
  const t=a.t,seat=m.s>=0&&cars[m.s]?m.s:-1,snap=seat!=a.seat;a.seat=seat;a.pas=m.p;
  t.h.fromArray(m.h);t.hq.fromArray(m.h,3);t.l.fromArray(m.l);t.lq.fromArray(m.l,3);t.r.fromArray(m.r);t.rq.fromArray(m.r,3);if(m.f)t.f=m.f;a.gun.visible=!!m.g;a.phone.visible=!!m.ph;a.gold.visible=!!m.a;if(m.td!=null&&MP.mode=='join')tod=m.td;
  if(snap){a.hp.copy(t.h);a.lp.copy(t.l);a.rp.copy(t.r)}
- if(m.c>=0&&m.cp&&cars[m.c]){const u=cars[m.c].userData;u.rem=m.id;u.remT=performance.now();u.rt=m.cp}}
+ if(m.c>=0&&m.cp&&cars[m.c]){const u=cars[m.c].userData;u.rem=m.id;u.remT=performance.now();u.rt=m.cp;if(m.md)applyLook(cars[m.c],m)}}
 const link=(mesh,A,B)=>{const d=B.clone().sub(A),l=d.length();mesh.position.copy(A);mesh.scale.y=Math.max(.01,l);if(l>1e-4)mesh.quaternion.setFromUnitVectors(V(0,1,0),d.divideScalar(l))};
 function updAv(dt){const now=performance.now(),k=Math.min(1,dt*14);for(const id in RP){const a=RP[id];if(now-a.last>6000){delAv(id);continue}
  const ox=a.hp.x,oz=a.hp.z;a.hp.lerp(a.t.h,k);a.hq.slerp(a.t.hq,k);a.lp.lerp(a.t.l,k);a.rp.lerp(a.t.r,k);a.lq.slerp(a.t.lq,k);a.rq.slerp(a.t.rq,k);
@@ -4468,7 +4468,11 @@ function sendState(){if(!MP.conns.some(c=>c.open))return;rig.updateMatrixWorld(t
  m.ph=PH.on?1:0;m.a=MP.adm&&isAdm(MP.name)?1:0;if(MP.mode=='host')m.td=tod;
  const sc=cur||ride;m.s=sc?cars.indexOf(sc):-1;m.p=ride?m.s:-1;
  if(sc){const inv=new T.Quaternion().setFromAxisAngle(Y,-sc.rotation.y);for(const key of['h','l','r']){const a=m[key],v=V(a[0],a[1],a[2]).sub(sc.position).applyQuaternion(inv),q=new T.Quaternion(a[3],a[4],a[5],a[6]).premultiply(inv);m[key]=r3([v.x,v.y,v.z,q.x,q.y,q.z,q.w])}}
- if(cur){const u=cur.userData;m.c=cars.indexOf(cur);m.cp=r3([cur.position.x,cur.position.y,cur.position.z,cur.rotation.y,u.v,u.sa||0])}send(m)}
+ if(cur){const u=cur.userData;m.c=cars.indexOf(cur);m.cp=r3([cur.position.x,cur.position.y,cur.position.z,cur.rotation.y,u.v,u.sa||0]);m.md=u.mods;m.cu=u.cu||{}}send(m)}
+function applyLook(c,m){const u=c.userData,key=JSON.stringify([m.md,m.cu]);if(u.rk===key)return;u.rk=key;if(!u.lm)u.lm={mods:u.mods.slice(),cu:Object.assign({},u.cu||{})};
+ u.mods=m.md.slice();applyMods(c,u.mods);u.cu=Object.assign({},m.cu||{});for(let ci=0;ci<CX.length;ci++)applyCX(c,ci)}
+function restoreLook(c){const u=c.userData;if(!u.lm)return;u.mods=u.lm.mods;u.cu=u.lm.cu;applyMods(c,u.mods);for(let ci=0;ci<CX.length;ci++)applyCX(c,ci);u.lm=null;u.rk=null}
+MP.al=applyLook;MP.rl=restoreLook;
 let ts=0,sf=0;
 MP.tick=dt=>{if(MP.mode=='single')return;ts+=dt;if(ts>1/12){ts=0;sendState()}
  if(G.ft>.02&&!sf){sf=1;const o=gunM.getWorldPosition(V(0,0,0)),d=V(0,0,-1).applyQuaternion(gunM.getWorldQuaternion(new T.Quaternion()));send({t:'f',o:r3(o.toArray()),d:r3(d.toArray())})}if(!(G.ft>0))sf=0;
