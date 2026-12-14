@@ -4341,6 +4341,13 @@ if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok
 <script>
 (function(){
 const ui=document.getElementById('ui');if(!ui)return;
+// ICE servers: STUN + several TURN relays so players on DIFFERENT internet connections can reach each other.
+// Optional: paste your own free TURN credentials (metered.ca) into window.MP_ICE_EXTRA before this script for best reliability.
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},
+ {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'},
+ {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},
+ {urls:['turn:turn.anyfirewall.com:443?transport=tcp'],username:'webrtc',credential:'webrtc'},...(window.MP_ICE_EXTRA||[])],iceCandidatePoolSize:4};
+async function route(conn){try{const r=await conn.peerConnection.getStats();let t='';r.forEach(x=>{if(x.type=='candidate-pair'&&x.nominated&&x.state=='succeeded'){const l=r.get(x.localCandidateId);if(l)t=l.candidateType}});return t=='relay'?'via relay':'direct'}catch(e){return ''}}
 const kids=[...ui.children].filter(e=>e.tagName!='H1'),box=document.createElement('div'),RP={},fx=[];
 box.style.cssText='display:flex;flex-direction:column;align-items:center;gap:12px;margin:16px;max-width:560px';ui.insertBefore(box,ui.children[1]);
 const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',mkcode=()=>Array.from({length:5},()=>AL[Math.random()*AL.length|0]).join('');
@@ -4357,14 +4364,14 @@ function gate(act){if(!isAdm(name.value)||MP.adm)return act();const prev=[...box
 function menu(){box.replaceChildren(name,el('button','Single Player',()=>gate(()=>go('single'))),el('button','Multiplayer',multi),el('button','Clothes store',shop));st.textContent=''}
 function multi(){if(!window.Peer){box.replaceChildren(el('div','Multiplayer needs an internet connection (the PeerJS library did not load).'),el('button','Back',menu));return}
  box.replaceChildren(name,el('button','Host a game',()=>gate(host)),el('button','Join a game',join),el('button','Back',menu),st);st.textContent=''}
-function host(){st.textContent='Creating room...';const c=mkcode(),p=new Peer('mcdrive-'+c);MP.peer=p;
+function host(){st.textContent='Creating room...';const c=mkcode(),p=new Peer('mcdrive-'+c,{config:ICE});MP.peer=p;
  p.on('open',id=>{MP.id=id;go('host','Room code: '+c+'  -  friends press Multiplayer > Join and type it. You can press ENTER VR now.');st.style.fontSize='24px'});
- p.on('connection',conn=>{conn.on('open',()=>{MP.conns.push(conn);toast('A player is joining...')});conn.on('data',m=>onMsg(m,conn));conn.on('close',()=>drop(conn));conn.on('error',()=>drop(conn))});
+ p.on('connection',conn=>{conn.on('open',()=>{MP.conns.push(conn);toast('A player is joining...');route(conn).then(t=>{if(t)toast('Player connected '+t)})});conn.on('data',m=>onMsg(m,conn));conn.on('close',()=>drop(conn));conn.on('error',()=>drop(conn))});
  p.on('error',e=>{if(e.type=='unavailable-id'){p.destroy();host()}else st.textContent='Error: '+e.type})}
 function join(){const ci=inp('Room code');ci.style.textTransform='uppercase';
- box.replaceChildren(name,ci,el('button','Connect',()=>gate(()=>{const c=ci.value.trim().toUpperCase();if(!c)return;st.textContent='Connecting...';const p=new Peer();MP.peer=p;
-  p.on('open',id=>{MP.id=id;const conn=p.connect('mcdrive-'+c,{reliable:true,serialization:'json'}),to=setTimeout(()=>{st.textContent='Could not reach that room. Check the code.'},12000);
-   conn.on('open',()=>{clearTimeout(to);MP.conns=[conn];go('join','Connected to room '+c+'. Press ENTER VR to play.')});conn.on('data',m=>onMsg(m,conn));conn.on('close',()=>{MP.conns=[];clearAll();toast('The host left the game')})});
+ box.replaceChildren(name,ci,el('button','Connect',()=>gate(()=>{const c=ci.value.trim().toUpperCase();if(!c)return;st.textContent='Connecting...';const p=new Peer(undefined,{config:ICE});MP.peer=p;
+  p.on('open',id=>{MP.id=id;const conn=p.connect('mcdrive-'+c,{reliable:true,serialization:'json'}),to=setTimeout(()=>{st.textContent='Could not reach that room. Check the code, make sure the host is in the game, or try another network (phone hotspot).'},25000);setTimeout(()=>{const pc=conn.peerConnection;if(pc)pc.addEventListener('iceconnectionstatechange',()=>{if(pc.iceConnectionState=='failed')st.textContent='Connection blocked by a strict network. Try again or use a phone hotspot.'})},400);
+   conn.on('open',()=>{clearTimeout(to);MP.conns=[conn];go('join','Connected to room '+c+'. Press ENTER VR to play.');route(conn).then(t=>{if(t)st.textContent+=' ('+t+')'})});conn.on('data',m=>onMsg(m,conn));conn.on('close',()=>{MP.conns=[];clearAll();toast('The host left the game')})});
   p.on('error',e=>st.textContent='Error: '+e.type)})),el('button','Back',multi),st)}
 // ---- networking ----
 const send=(m,ex)=>{for(const c of MP.conns)if(c!==ex&&c.open){try{c.send(m)}catch(e){}}};
