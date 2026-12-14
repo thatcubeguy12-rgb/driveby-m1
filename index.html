@@ -3897,13 +3897,17 @@ function foot(dt,i){const d=V(0,0,-1).applyQuaternion(new T.Quaternion().setFrom
  rig.position.addScaledVector(d,i.my*3.2*dt).addScaledVector(rt,i.mx*3.2*dt);hit(rig.position,.5);
  if(Math.abs(i.tx)>.7){if(!snap){turn(-Math.sign(i.tx)*.52);snap=1}}else snap=0}
 function shift(q,i){const u=cur.userData;if(q==u.gi){u.miss=null;return}
- if(!u.clu||(!q&&u.v>1)){if(u.miss!==q){toast(u.clu?'Stop before reverse':'Grind! Hold X (clutch) to shift');i&&buzz(i);u.miss=q}return}u.gi=q;u.miss=null;i&&buzz(i)}
+ // The Aventador's custom interior can make the clutch interaction unreliable.
+ // Keep the clutch requirement on other cars, but allow direct gear selection here.
+ const aventador=u.s&&u.s.n==='Aventador';
+ if((!u.clu&&!aventador)||(!q&&u.v>1)){if(u.miss!==q){toast(!q&&u.v>1?'Stop before reverse':'Grind! Hold X (clutch) to shift');i&&buzz(i);u.miss=q}return}
+ u.gi=q;u.miss=null;i&&buzz(i)}
 function hbrake(i){const u=cur.userData;u.hb=u.hb?0:1;buzz(i);toast(u.hb?'Handbrake ON':'Handbrake off')}
 function drive(dt,i){const c=cur,u=c.userData,s=u.s;
  u.clu=i.clu;if(i.y&&!u.py)hbrake(i);u.py=i.y;
  const L=u.lev.position,gate=q=>q==1?[0,0]:[((q?q>>1:0)-1.5)*.055,q&&q%2?.05:-.05];
  if(i.grip&&i.rc){const hp=c.worldToLocal(i.rc.getWorldPosition(V(0,0,0))),[gx,gz]=gate(u.gi);
-  if(!u.pg){if(hp.distanceTo(V(L.x+gx,.85,L.z+gz))<.18){u.held=1;u.go=[hp.x-L.x-gx,hp.z-L.z-gz]}else if(hp.distanceTo(V(-.12,.68,.2))<.2)hbrake(i)}
+  if(!u.pg){if(hp.distanceTo(V(L.x+gx,.85,L.z+gz))<(s.n==='Aventador'?.28:.18)){u.held=1;u.go=[hp.x-L.x-gx,hp.z-L.z-gz]}else if(hp.distanceTo(V(-.12,.68,.2))<.2)hbrake(i)}
   if(u.held){const tx=hp.x-L.x-u.go[0],tz=hp.z-L.z-u.go[1],col=cl(Math.round(tx/.055+1.5),0,3),row=tz<-.025?-1:tz>.025?1:0;
    shift(!row?1:col==0?(row<0?0:1):2*col+(row>0?1:0),i)}}else u.held=0;u.pg=i.grip;
  const g=u.gi,dir=g>1?1:g?0:-1,top=s.m*u.spd*GF[g];let v=u.v;
