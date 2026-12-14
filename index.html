@@ -4337,7 +4337,7 @@ function desk(){vr.textContent='Desktop preview';vr.onclick=hide}
 if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok)return desk();vr.textContent='ENTER VR';
  vr.onclick=()=>navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']}).then(s=>{R.xr.setReferenceSpaceType('local-floor');R.xr.setSession(s);hide();s.addEventListener('end',()=>$('ui').style.display='flex')})}).catch(desk);else desk();
 </script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script>
 (function(){
 const ui=document.getElementById('ui');if(!ui)return;
@@ -4362,21 +4362,32 @@ function unlock(){MP.adm=1;money=9999999;cars.slice(0,SP.length).forEach(c=>{c.u
 function gate(act){if(!isAdm(name.value)||MP.adm)return act();const prev=[...box.childNodes],ci=inp('Admin code'),back=()=>{box.replaceChildren(...prev);st.textContent=''};ci.type='password';st.textContent='';
  box.replaceChildren(ci,el('button','Unlock',()=>{if(ci.value!='2209'){st.textContent='Wrong code';return}unlock();back();act()}),el('button','Back',back),st)}
 function menu(){box.replaceChildren(name,el('button','Single Player',()=>gate(()=>go('single'))),el('button','Multiplayer',multi),el('button','Clothes store',shop));st.textContent=''}
-function multi(){if(!window.Peer){box.replaceChildren(el('div','Multiplayer needs an internet connection (the PeerJS library did not load).'),el('button','Back',menu));return}
- box.replaceChildren(name,el('button','Host a game',()=>gate(host)),el('button','Join a game',join),el('button','Back',menu),st);st.textContent=''}
-function host(){st.textContent='Creating room...';const c=mkcode(),p=new Peer('mcdrive-'+c,{config:ICE});MP.peer=p;
- p.on('open',id=>{MP.id=id;go('host','Room code: '+c+'  -  friends press Multiplayer > Join and type it. You can press ENTER VR now.');st.style.fontSize='24px'});
- p.on('connection',conn=>{conn.on('open',()=>{MP.conns.push(conn);toast('A player is joining...');route(conn).then(t=>{if(t)toast('Player connected '+t)})});conn.on('data',m=>onMsg(m,conn));conn.on('close',()=>drop(conn));conn.on('error',()=>drop(conn))});
- p.on('error',e=>{if(e.type=='unavailable-id'){p.destroy();host()}else st.textContent='Error: '+e.type})}
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081','wss://mqtt.eclipseprojects.io:443/mqtt'];
+let bus=null,seen=new Set(),lastS={};
+const newId=()=>'p'+Math.random().toString(36).slice(2,9);
+function loadMqtt(){return window.mqtt?Promise.resolve():new Promise(res=>{const urls=['https://cdn.jsdelivr.net/npm/mqtt@4.3.7/dist/mqtt.min.js','https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js'];let k=0;const nx=()=>{if(window.mqtt||k>=urls.length)return res();const sc=document.createElement('script');sc.src=urls[k++];sc.onload=nx;sc.onerror=nx;document.head.appendChild(sc)};nx()})}
+// Multiplayer relay: public MQTT-over-WebSocket brokers (works through any NAT/firewall, no port forwarding, different internets are fine).
+// Every message is published to several brokers at once, so it still works if one broker is down or blocked.
+function openBus(room,onUp){const topic='mcdrive/v2/'+room,cs=[];let n=0;
+ BROKERS.forEach(u=>{let c;try{c=mqtt.connect(u,{clientId:'mc'+Math.random().toString(36).slice(2,10),reconnectPeriod:4000,connectTimeout:8000,keepalive:30,clean:true})}catch(e){return}
+  c.on('connect',()=>{c.subscribe(topic,{qos:0});onUp&&onUp(u)});c.on('error',()=>{});
+  c.on('message',(tp,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}onMsg(m)});cs.push(c)});
+ return{open:true,cs,send:m=>{m.f=MP.id;m.q=++n;const s=JSON.stringify(m);cs.forEach(c=>{if(c.connected)try{c.publish(topic,s,{qos:0})}catch(e){}})},close:()=>cs.forEach(c=>{try{c.end(true)}catch(e){}}),up:()=>cs.filter(c=>c.connected).length}}
+function onMsg(m){if(!m||m.f==null||m.f==MP.id)return;const key=m.f+':'+m.q;if(seen.has(key))return;seen.add(key);if(seen.size>900)seen.delete(seen.values().next().value);
+ if(m.t=='s'){if((lastS[m.f]||0)>=m.q)return;lastS[m.f]=m.q}apply(m)}
+function multi(){box.replaceChildren(name,el('button','Host a game',()=>gate(host)),el('button','Join a game',join),el('button','Back',menu),st);st.textContent=''}
+async function host(){st.textContent='Connecting to relay servers...';await loadMqtt();if(!window.mqtt){st.textContent='Could not load the multiplayer library. Check your internet connection.';return}
+ const room=mkcode();MP.id=newId();MP.room=room;let shown=0;if(bus)bus.close();seen=new Set();lastS={};
+ bus=openBus(room,()=>{if(shown)return;shown=1;MP.conns=[bus];go('host','Room code: '+room+'  -  friends press Multiplayer > Join and type it. You can press ENTER VR now.');st.style.fontSize='24px'});
+ setTimeout(()=>{if(!shown)st.textContent='Could not reach any relay server. Try another network or reload the page.'},15000)}
 function join(){const ci=inp('Room code');ci.style.textTransform='uppercase';
- box.replaceChildren(name,ci,el('button','Connect',()=>gate(()=>{const c=ci.value.trim().toUpperCase();if(!c)return;st.textContent='Connecting...';const p=new Peer(undefined,{config:ICE});MP.peer=p;
-  p.on('open',id=>{MP.id=id;const conn=p.connect('mcdrive-'+c,{reliable:true,serialization:'json'}),to=setTimeout(()=>{st.textContent='Could not reach that room. Check the code, make sure the host is in the game, or try another network (phone hotspot).'},25000);setTimeout(()=>{const pc=conn.peerConnection;if(pc)pc.addEventListener('iceconnectionstatechange',()=>{if(pc.iceConnectionState=='failed')st.textContent='Connection blocked by a strict network. Try again or use a phone hotspot.'})},400);
-   conn.on('open',()=>{clearTimeout(to);MP.conns=[conn];go('join','Connected to room '+c+'. Press ENTER VR to play.');route(conn).then(t=>{if(t)st.textContent+=' ('+t+')'})});conn.on('data',m=>onMsg(m,conn));conn.on('close',()=>{MP.conns=[];clearAll();toast('The host left the game')})});
-  p.on('error',e=>st.textContent='Error: '+e.type)})),el('button','Back',multi),st)}
-// ---- networking ----
-const send=(m,ex)=>{for(const c of MP.conns)if(c!==ex&&c.open){try{c.send(m)}catch(e){}}};
-function drop(conn){MP.conns=MP.conns.filter(c=>c!==conn);if(conn.pid){delAv(conn.pid);send({t:'x',id:conn.pid})}}
-function onMsg(m,conn){if(MP.mode=='host'){if(m.t=='s'&&conn)conn.pid=m.id;send(m,conn)}apply(m)}
+ box.replaceChildren(name,ci,el('button','Connect',()=>gate(async()=>{const room=ci.value.trim().toUpperCase();if(!room)return;st.textContent='Connecting...';await loadMqtt();if(!window.mqtt){st.textContent='Could not load the multiplayer library. Check your internet connection.';return}
+  MP.id=newId();MP.room=room;let ok=0;if(bus)bus.close();seen=new Set();lastS={};
+  bus=openBus(room,()=>{if(ok)return;ok=1;MP.conns=[bus];go('join','Connected to room '+room+'. Press ENTER VR to play.')});
+  setTimeout(()=>{if(!ok)st.textContent='Could not reach any relay server. Try another network or reload the page.'},15000)})),el('button','Back',multi),st)}
+const send=m=>{if(bus)bus.send(m)};
+setInterval(()=>{if(bus&&MP.mode!='single'&&MP.room){const n=Object.keys(RP).length+1;st.textContent=(MP.mode=='host'?'Room code: '+MP.room+'  -  ':'Room '+MP.room+'  -  ')+n+' player'+(n>1?'s':'')+' here, '+bus.up()+' relay link'+(bus.up()==1?'':'s')+' up'+(MP.mode=='host'?'.  Press ENTER VR when ready.':'.  Press ENTER VR to play.')}},1500);
+addEventListener('beforeunload',()=>{try{send({t:'x',id:MP.id})}catch(e){}});
 function apply(m){if(m.t=='s')onState(m);else if(m.t=='x')delAv(m.id);else if(m.t=='f')onFire(m);else if(m.t=='hit'){if(m.to==MP.id)onHit(m)}else if(m.t=='k')toast(m.a+' shot '+m.b)}
 // ---- avatars ----
 const nameTag=(txt,col='#fff')=>{const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,256,64);x.fillStyle=col;x.font='bold 32px sans-serif';x.textAlign='center';x.fillText(txt,128,44);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;const sp=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true,toneMapped:false}));sp.scale.set(.5,.125,1);sp.renderOrder=8;return sp};
